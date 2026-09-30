@@ -24,7 +24,6 @@ export default {
       favicon: './assets/favicon.png',
     },
     extra: {
-      openrouterApiKey: process.env.OPENROUTER_API_KEY,
       supabaseUrl: process.env.SUPABASE_URL,
       supabaseAnonKey: process.env.SUPABASE_ANON_KEY,
     },
