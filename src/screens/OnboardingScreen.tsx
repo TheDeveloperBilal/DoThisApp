@@ -82,7 +82,12 @@ export function OnboardingScreen() {
 
   const handleGetStarted = async () => {
     if (user) {
-      await markOnboardingComplete(user.id);
+      try {
+        await markOnboardingComplete(user.id);
+      } catch (error) {
+        // eslint-disable-next-line no-console
+        console.error('Failed to mark onboarding complete', error);
+      }
     }
     setOnboarded();
   };

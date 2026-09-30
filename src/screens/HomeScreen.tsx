@@ -6,6 +6,7 @@ import {
   ScrollView,
   TouchableOpacity,
   StatusBar,
+  Alert,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -24,6 +25,9 @@ export function HomeScreen() {
   );
 
   const handleConfirm = async (action: typeof state.actions[0]) => {
+    const previousStatus = action.status;
+    const previousCompletedAt = action.completedAt;
+
     dispatch({
       type: 'UPDATE_ACTION',
       payload: {
@@ -33,16 +37,51 @@ export function HomeScreen() {
     });
     dispatch({ type: 'INCREMENT_USAGE' });
 
-    await updateActionStatus(action.id, 'confirmed');
-    if (user) await incrementActionsUsed(user.id);
+    try {
+      await updateActionStatus(action.id, 'confirmed');
+      if (user) await incrementActionsUsed(user.id);
+    } catch (error) {
+      // The server write failed — roll back the optimistic update so the
+      // UI never disagrees with the database.
+      dispatch({
+        type: 'UPDATE_ACTION',
+        payload: {
+          id: action.id,
+          updates: { status: previousStatus, completedAt: previousCompletedAt },
+        },
+      });
+      dispatch({ type: 'DECREMENT_USAGE' });
+      // eslint-disable-next-line no-console
+      console.error('Failed to confirm action', error);
+      Alert.alert(
+        'Could not save',
+        'Please check your connection and try again.'
+      );
+    }
   };
 
   const handleDismiss = async (action: typeof state.actions[0]) => {
+    const previousStatus = action.status;
+
     dispatch({
       type: 'UPDATE_ACTION',
       payload: { id: action.id, updates: { status: 'dismissed' } },
     });
-    await updateActionStatus(action.id, 'dismissed');
+
+    try {
+      await updateActionStatus(action.id, 'dismissed');
+    } catch (error) {
+      dispatch({
+        type: 'UPDATE_ACTION',
+        payload: { id: action.id, updates: { status: previousStatus } },
+      });
+      // eslint-disable-next-line no-console
+      console.error('Failed to dismiss action', error);
+      Alert.alert(
+        'Could not save',
+        'Please check your connection and try again.'
+      );
+    }
   };
 
   return (

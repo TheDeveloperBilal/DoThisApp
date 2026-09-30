@@ -20,8 +20,8 @@ import { Colors, Spacing, BorderRadius, FontSize, FontWeight } from '../constant
 import { AnalyzingOverlay } from '../components/AnalyzingOverlay';
 import { useApp } from '../context/AppContext';
 import { useAuth } from '../context/AuthContext';
-import { analyzeImage, analyzeText, getMockAnalysis } from '../services/ai';
-import { saveAction, uploadScreenshot, incrementActionsUsed } from '../services/database';
+import { analyzeImage, analyzeText } from '../services/ai';
+import { saveAction, uploadScreenshot, resolveImageUrl } from '../services/database';
 import { DoThisAction } from '../types';
 
 const { width } = Dimensions.get('window');
@@ -65,24 +65,20 @@ export function AddScreen({ navigation }: any) {
   const processImage = async (uri: string) => {
     setIsAnalyzing(true);
     try {
-      let analysis;
-      try {
-        analysis = await analyzeImage(uri);
-      } catch {
-        const types = ['event', 'product', 'place', 'bill', 'general'] as const;
-        analysis = getMockAnalysis(types[Math.floor(Math.random() * types.length)]);
+      if (!user) {
+        throw new Error('You need to be signed in to save actions.');
       }
 
-      let imageUrl: string | null = null;
-      if (user) {
-        imageUrl = await uploadScreenshot(user.id, uri);
-      }
-
-      const dbId = user ? await saveAction(user.id, analysis, imageUrl) : null;
+      // Any failure here (AI, upload, or save) throws and is reported
+      // below — we never substitute fake analysis results.
+      const analysis = await analyzeImage(uri);
+      const imagePath = await uploadScreenshot(user.id, uri);
+      const imageUrl = await resolveImageUrl(imagePath);
+      const dbId = await saveAction(user.id, analysis, imagePath);
 
       const newAction: DoThisAction = {
-        id: dbId || Date.now().toString(),
-        imageUri: imageUrl || uri,
+        id: dbId,
+        imageUri: imageUrl ?? undefined,
         analysis,
         status: 'pending',
         createdAt: new Date().toISOString(),
@@ -90,33 +86,41 @@ export function AddScreen({ navigation }: any) {
 
       dispatch({ type: 'ADD_ACTION', payload: newAction });
 
+      setIsAnalyzing(false);
+      setSelectedImage(null);
       setTimeout(() => {
-        setIsAnalyzing(false);
-        setSelectedImage(null);
         navigation.navigate('Home');
       }, 500);
     } catch (error) {
       setIsAnalyzing(false);
-      Alert.alert('Analysis Failed', 'Could not analyze the image. Please try again.');
+      const message =
+        error instanceof Error ? error.message : 'Could not analyze the image.';
+      Alert.alert('Something went wrong', message, [
+        {
+          text: 'Cancel',
+          style: 'cancel',
+          onPress: () => setSelectedImage(null),
+        },
+        { text: 'Try again', onPress: () => processImage(uri) },
+      ]);
     }
   };
 
   const processText = async () => {
     if (!textInput.trim()) return;
+    const submittedText = textInput.trim();
     setIsAnalyzing(true);
     try {
-      let analysis;
-      try {
-        analysis = await analyzeText(textInput);
-      } catch {
-        analysis = getMockAnalysis('general');
+      if (!user) {
+        throw new Error('You need to be signed in to save actions.');
       }
 
-      const dbId = user ? await saveAction(user.id, analysis, null, textInput) : null;
+      const analysis = await analyzeText(submittedText);
+      const dbId = await saveAction(user.id, analysis, null, submittedText);
 
       const newAction: DoThisAction = {
-        id: dbId || Date.now().toString(),
-        textInput,
+        id: dbId,
+        textInput: submittedText,
         analysis,
         status: 'pending',
         createdAt: new Date().toISOString(),
@@ -124,14 +128,19 @@ export function AddScreen({ navigation }: any) {
 
       dispatch({ type: 'ADD_ACTION', payload: newAction });
 
+      setIsAnalyzing(false);
+      setTextInput('');
       setTimeout(() => {
-        setIsAnalyzing(false);
-        setTextInput('');
         navigation.navigate('Home');
       }, 500);
     } catch (error) {
       setIsAnalyzing(false);
-      Alert.alert('Analysis Failed', 'Could not analyze the text. Please try again.');
+      const message =
+        error instanceof Error ? error.message : 'Could not analyze the text.';
+      Alert.alert('Something went wrong', message, [
+        { text: 'Cancel', style: 'cancel' },
+        { text: 'Try again', onPress: () => processText() },
+      ]);
     }
   };
 

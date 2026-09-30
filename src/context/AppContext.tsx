@@ -18,6 +18,7 @@ type AppAction =
   | { type: 'UPDATE_ACTION'; payload: { id: string; updates: Partial<DoThisAction> } }
   | { type: 'SET_ANALYZING'; payload: boolean }
   | { type: 'INCREMENT_USAGE' }
+  | { type: 'DECREMENT_USAGE' }
   | { type: 'SET_PRO'; payload: boolean }
   | { type: 'LOAD_DATA'; payload: { actions: DoThisAction[]; collections: Collection[]; actionsUsed: number; isPro: boolean; maxActions: number } }
   | { type: 'SET_ACTIONS'; payload: DoThisAction[] };
@@ -58,6 +59,8 @@ function appReducer(state: AppState, action: AppAction): AppState {
       return { ...state, isAnalyzing: action.payload };
     case 'INCREMENT_USAGE':
       return { ...state, actionsUsed: state.actionsUsed + 1 };
+    case 'DECREMENT_USAGE':
+      return { ...state, actionsUsed: Math.max(0, state.actionsUsed - 1) };
     case 'SET_PRO':
       return { ...state, isPro: action.payload };
     case 'LOAD_DATA':
@@ -93,22 +96,38 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, [user]);
 
   async function loadUserData(userId: string) {
-    const [actions, collections, profile] = await Promise.all([
-      fetchActions(userId),
-      fetchCollections(userId),
-      fetchProfile(userId),
-    ]);
+    try {
+      const [actions, collections, profile] = await Promise.all([
+        fetchActions(userId),
+        fetchCollections(userId),
+        fetchProfile(userId),
+      ]);
 
-    dispatch({
-      type: 'LOAD_DATA',
-      payload: {
-        actions,
-        collections,
-        actionsUsed: profile?.actions_used ?? 0,
-        isPro: profile?.plan !== 'free',
-        maxActions: profile?.max_actions ?? 10,
-      },
-    });
+      dispatch({
+        type: 'LOAD_DATA',
+        payload: {
+          actions,
+          collections,
+          actionsUsed: profile?.actions_used ?? 0,
+          isPro: profile?.plan !== 'free',
+          maxActions: profile?.max_actions ?? 10,
+        },
+      });
+    } catch (error) {
+      // eslint-disable-next-line no-console
+      console.error('Failed to load user data', error);
+      // Keep the app usable with an empty state rather than hanging.
+      dispatch({
+        type: 'LOAD_DATA',
+        payload: {
+          actions: [],
+          collections: [],
+          actionsUsed: 0,
+          isPro: false,
+          maxActions: 10,
+        },
+      });
+    }
   }
 
   return (
