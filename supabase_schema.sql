@@ -135,6 +135,17 @@ create trigger on_auth_user_created
   after insert on auth.users
   for each row execute function public.handle_new_user();
 
+-- Atomically increment a user's action usage counter
+-- (called by the app on every confirmed action)
+create or replace function public.increment_actions_used(user_id_input uuid)
+returns void as $$
+begin
+  update public.profiles
+  set actions_used = actions_used + 1
+  where id = user_id_input;
+end;
+$$ language plpgsql security definer;
+
 -- Create storage bucket for screenshots
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values (

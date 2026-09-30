@@ -76,14 +76,26 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   async function loadProfile(userId: string, session: Session) {
-    const profile = await fetchProfile(userId);
-    setState({
-      user: session.user,
-      session,
-      profile,
-      isLoading: false,
-      isOnboarded: profile?.onboarding_complete ?? false,
-    });
+    try {
+      const profile = await fetchProfile(userId);
+      setState({
+        user: session.user,
+        session,
+        profile,
+        isLoading: false,
+        isOnboarded: profile?.onboarding_complete ?? false,
+      });
+    } catch (error) {
+      // eslint-disable-next-line no-console
+      console.error('Failed to load profile', error);
+      setState({
+        user: session.user,
+        session,
+        profile: null,
+        isLoading: false,
+        isOnboarded: false,
+      });
+    }
   }
 
   const signUp = async (email: string, password: string, displayName?: string) => {
@@ -111,12 +123,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const refreshProfile = async () => {
     if (state.user) {
-      const profile = await fetchProfile(state.user.id);
-      setState((s) => ({
-        ...s,
-        profile,
-        isOnboarded: profile?.onboarding_complete ?? false,
-      }));
+      try {
+        const profile = await fetchProfile(state.user.id);
+        setState((s) => ({
+          ...s,
+          profile,
+          isOnboarded: profile?.onboarding_complete ?? false,
+        }));
+      } catch (error) {
+        // eslint-disable-next-line no-console
+        console.error('Failed to refresh profile', error);
+      }
     }
   };
 
