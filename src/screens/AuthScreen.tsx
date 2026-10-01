@@ -13,7 +13,7 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Colors, Spacing, BorderRadius, FontSize, FontWeight } from '../constants/theme';
+import { Colors, Shadows, Spacing, BorderRadius, FontSize, FontWeight } from '../constants/theme';
 import { useAuth } from '../context/AuthContext';
 
 export function AuthScreen() {
@@ -72,7 +72,7 @@ export function AuthScreen() {
         >
           <View style={styles.header}>
             <View style={styles.logoContainer}>
-              <Ionicons name="flash" size={36} color={Colors.primary} />
+              <Ionicons name="flash" size={34} color={Colors.primary} />
             </View>
             <Text style={styles.appName}>DoThis</Text>
             <Text style={styles.tagline}>You screenshot it. We handle it.</Text>
@@ -178,7 +178,7 @@ export function AuthScreen() {
             ].map((f, idx) => (
               <View key={idx} style={styles.featureRow}>
                 <View style={styles.featureIcon}>
-                  <Ionicons name={f.icon as any} size={20} color={Colors.primary} />
+                  <Ionicons name={f.icon as any} size={19} color={Colors.primary} />
                 </View>
                 <Text style={styles.featureText}>{f.text}</Text>
               </View>
@@ -206,17 +206,19 @@ const styles = StyleSheet.create({
     marginBottom: Spacing.xxxl,
   },
   logoContainer: {
-    width: 72,
-    height: 72,
-    borderRadius: 20,
-    backgroundColor: Colors.primary + '15',
+    width: 76,
+    height: 76,
+    borderRadius: 24,
+    backgroundColor: Colors.primarySoft,
     justifyContent: 'center',
     alignItems: 'center',
     marginBottom: Spacing.lg,
+    ...Shadows.card,
   },
   appName: {
-    fontSize: FontSize.hero,
-    fontWeight: FontWeight.heavy,
+    fontSize: 36,
+    fontWeight: FontWeight.bold,
+    letterSpacing: -0.8,
     color: Colors.text,
   },
   tagline: {
@@ -230,6 +232,7 @@ const styles = StyleSheet.create({
   formTitle: {
     fontSize: FontSize.xxl,
     fontWeight: FontWeight.bold,
+    letterSpacing: -0.3,
     color: Colors.text,
     marginBottom: Spacing.xxl,
   },
@@ -265,7 +268,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     marginTop: Spacing.lg,
-    height: 52,
+    height: 54,
+    ...Shadows.button,
   },
   submitButtonDisabled: {
     opacity: 0.7,
@@ -288,7 +292,7 @@ const styles = StyleSheet.create({
     fontWeight: FontWeight.semibold,
   },
   features: {
-    gap: Spacing.lg,
+    gap: Spacing.md,
   },
   featureRow: {
     flexDirection: 'row',
@@ -296,10 +300,10 @@ const styles = StyleSheet.create({
     gap: Spacing.md,
   },
   featureIcon: {
-    width: 40,
-    height: 40,
-    borderRadius: 12,
-    backgroundColor: Colors.primary + '10',
+    width: 42,
+    height: 42,
+    borderRadius: 13,
+    backgroundColor: Colors.primarySoft,
     justifyContent: 'center',
     alignItems: 'center',
   },

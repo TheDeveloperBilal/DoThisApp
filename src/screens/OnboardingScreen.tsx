@@ -10,7 +10,7 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Colors, Spacing, BorderRadius, FontSize, FontWeight } from '../constants/theme';
+import { Colors, Shadows, Spacing, BorderRadius, FontSize, FontWeight } from '../constants/theme';
 import { useAuth } from '../context/AuthContext';
 import { markOnboardingComplete } from '../services/database';
 
@@ -19,6 +19,7 @@ const { width } = Dimensions.get('window');
 interface OnboardingSlide {
   id: string;
   icon: string;
+  iconTint: string;
   iconColor: string;
   title: string;
   subtitle: string;
@@ -29,6 +30,7 @@ const slides: OnboardingSlide[] = [
   {
     id: '1',
     icon: 'camera',
+    iconTint: Colors.primarySoft,
     iconColor: Colors.primary,
     title: 'Screenshot anything',
     subtitle:
@@ -42,6 +44,7 @@ const slides: OnboardingSlide[] = [
   {
     id: '2',
     icon: 'flash',
+    iconTint: Colors.secondarySoft,
     iconColor: Colors.secondary,
     title: 'AI does the work',
     subtitle:
@@ -55,6 +58,7 @@ const slides: OnboardingSlide[] = [
   {
     id: '3',
     icon: 'checkmark-done',
+    iconTint: Colors.successSoft,
     iconColor: Colors.success,
     title: 'One tap. Done.',
     subtitle:
@@ -96,8 +100,8 @@ export function OnboardingScreen() {
 
   const renderSlide = ({ item }: { item: OnboardingSlide }) => (
     <View style={styles.slide}>
-      <View style={[styles.iconCircle, { backgroundColor: item.iconColor + '15' }]}>
-        <Ionicons name={item.icon as any} size={56} color={item.iconColor} />
+      <View style={[styles.iconCircle, { backgroundColor: item.iconTint }]}>
+        <Ionicons name={item.icon as any} size={52} color={item.iconColor} />
       </View>
 
       <Text style={styles.slideTitle}>{item.title}</Text>
@@ -107,7 +111,7 @@ export function OnboardingScreen() {
         {item.features.map((f, idx) => (
           <View key={idx} style={styles.featureItem}>
             <View style={styles.featureIcon}>
-              <Ionicons name={f.icon as any} size={20} color={item.iconColor} />
+              <Ionicons name={f.icon as any} size={19} color={item.iconColor} />
             </View>
             <Text style={styles.featureText}>{f.text}</Text>
           </View>
@@ -125,6 +129,7 @@ export function OnboardingScreen() {
               flatListRef.current?.scrollToIndex({ index: currentIndex - 1 });
               setCurrentIndex(currentIndex - 1);
             }}
+            hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
           >
             <Ionicons name="arrow-back" size={24} color={Colors.text} />
           </TouchableOpacity>
@@ -145,7 +150,7 @@ export function OnboardingScreen() {
         </View>
 
         {!isLastSlide ? (
-          <TouchableOpacity onPress={handleGetStarted}>
+          <TouchableOpacity onPress={handleGetStarted} hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}>
             <Text style={styles.skipText}>Skip</Text>
           </TouchableOpacity>
         ) : (
@@ -213,7 +218,7 @@ const styles = StyleSheet.create({
     width: 8,
     height: 8,
     borderRadius: 4,
-    backgroundColor: Colors.surfaceLight,
+    backgroundColor: '#DCE1E8',
   },
   dotActive: {
     width: 24,
@@ -232,16 +237,17 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.xxxl,
   },
   iconCircle: {
-    width: 120,
-    height: 120,
-    borderRadius: 60,
+    width: 118,
+    height: 118,
+    borderRadius: 38,
     justifyContent: 'center',
     alignItems: 'center',
     marginBottom: Spacing.xxxl,
   },
   slideTitle: {
-    fontSize: FontSize.xxxl,
-    fontWeight: FontWeight.heavy,
+    fontSize: 30,
+    fontWeight: FontWeight.bold,
+    letterSpacing: -0.6,
     color: Colors.text,
     textAlign: 'center',
     marginBottom: Spacing.md,
@@ -255,23 +261,25 @@ const styles = StyleSheet.create({
   },
   featuresContainer: {
     width: '100%',
-    gap: Spacing.lg,
+    gap: Spacing.sm,
   },
   featureItem: {
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: Colors.surface,
-    padding: Spacing.lg,
-    borderRadius: BorderRadius.md,
+    padding: Spacing.md,
+    paddingHorizontal: Spacing.lg,
+    borderRadius: BorderRadius.lg,
     gap: Spacing.md,
     borderWidth: 1,
     borderColor: Colors.border,
+    ...Shadows.card,
   },
   featureIcon: {
     width: 40,
     height: 40,
-    borderRadius: 12,
-    backgroundColor: Colors.surfaceLight,
+    borderRadius: 13,
+    backgroundColor: Colors.background,
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -288,11 +296,12 @@ const styles = StyleSheet.create({
   nextButton: {
     flexDirection: 'row',
     backgroundColor: Colors.primary,
-    borderRadius: BorderRadius.md,
+    borderRadius: BorderRadius.lg,
     paddingVertical: Spacing.lg,
     alignItems: 'center',
     justifyContent: 'center',
     gap: Spacing.sm,
+    ...Shadows.button,
   },
   nextText: {
     fontSize: FontSize.lg,
@@ -302,16 +311,12 @@ const styles = StyleSheet.create({
   getStartedButton: {
     flexDirection: 'row',
     backgroundColor: Colors.primary,
-    borderRadius: BorderRadius.md,
+    borderRadius: BorderRadius.lg,
     paddingVertical: Spacing.lg,
     alignItems: 'center',
     justifyContent: 'center',
     gap: Spacing.sm,
-    shadowColor: Colors.primary,
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.3,
-    shadowRadius: 8,
-    elevation: 8,
+    ...Shadows.button,
   },
   getStartedText: {
     fontSize: FontSize.xl,

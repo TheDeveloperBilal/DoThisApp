@@ -8,7 +8,7 @@ import {
   Dimensions,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Colors, Spacing, BorderRadius, FontSize, FontWeight } from '../constants/theme';
+import { Colors, Shadows, Spacing, BorderRadius, FontSize, FontWeight } from '../constants/theme';
 import {
   DoThisAction,
   ACTION_LABELS,
@@ -79,20 +79,18 @@ export function ActionCard({
 
   return (
     <View style={styles.card}>
-      <View style={[styles.cardHeader, { borderLeftColor: intentColor }]}>
-        <View style={styles.headerLeft}>
-          <View style={[styles.intentBadge, { backgroundColor: intentColor + '20' }]}>
-            <Ionicons
-              name={ACTION_ICONS[analysis.recommendedAction] as any}
-              size={18}
-              color={intentColor}
-            />
-            <Text style={[styles.intentLabel, { color: intentColor }]}>
-              {ACTION_LABELS[analysis.recommendedAction]}
-            </Text>
-          </View>
+      <View style={styles.cardHeader}>
+        <View style={[styles.intentBadge, { backgroundColor: intentColor + '14' }]}>
+          <Ionicons
+            name={ACTION_ICONS[analysis.recommendedAction] as any}
+            size={16}
+            color={intentColor}
+          />
+          <Text style={[styles.intentLabel, { color: intentColor }]}>
+            {ACTION_LABELS[analysis.recommendedAction]}
+          </Text>
         </View>
-        <View style={[styles.confidenceBadge, { backgroundColor: confidenceBadge.color + '20' }]}>
+        <View style={[styles.confidenceBadge, { backgroundColor: confidenceBadge.color + '12' }]}>
           <View style={[styles.confidenceDot, { backgroundColor: confidenceBadge.color }]} />
           <Text style={[styles.confidenceText, { color: confidenceBadge.color }]}>
             {Math.round(analysis.confidenceScore * 100)}%
@@ -108,14 +106,16 @@ export function ActionCard({
         <Text style={styles.title}>{analysis.title}</Text>
         <Text style={styles.summary}>{analysis.summary}</Text>
 
-        <View style={styles.entitiesContainer}>
-          {analysis.extractedEntities.slice(0, 4).map((entity, index) => (
-            <View key={index} style={styles.entityRow}>
-              <Text style={styles.entityKey}>{entity.key}</Text>
-              <Text style={styles.entityValue}>{entity.value}</Text>
-            </View>
-          ))}
-        </View>
+        {analysis.extractedEntities.length > 0 && (
+          <View style={styles.entitiesContainer}>
+            {analysis.extractedEntities.slice(0, 4).map((entity, index) => (
+              <View key={index} style={styles.entityRow}>
+                <Text style={styles.entityKey}>{entity.key}</Text>
+                <Text style={styles.entityValue}>{entity.value}</Text>
+              </View>
+            ))}
+          </View>
+        )}
       </View>
 
       {isPending && (
@@ -185,6 +185,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     borderWidth: 1,
     borderColor: Colors.border,
+    ...Shadows.card,
   },
   cardHeader: {
     flexDirection: 'row',
@@ -192,12 +193,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: Spacing.lg,
     paddingVertical: Spacing.md,
-    borderLeftWidth: 3,
-  },
-  headerLeft: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    flex: 1,
   },
   intentBadge: {
     flexDirection: 'row',
@@ -226,30 +221,33 @@ const styles = StyleSheet.create({
   },
   confidenceText: {
     fontSize: FontSize.xs,
-    fontWeight: FontWeight.medium,
+    fontWeight: FontWeight.semibold,
   },
   image: {
     width: '100%',
-    height: 160,
+    height: 170,
   },
   cardBody: {
     padding: Spacing.lg,
   },
   title: {
-    fontSize: FontSize.xl,
+    fontSize: 19,
     fontWeight: FontWeight.bold,
+    letterSpacing: -0.3,
     color: Colors.text,
     marginBottom: Spacing.xs,
   },
   summary: {
     fontSize: FontSize.md,
     color: Colors.textSecondary,
-    lineHeight: 22,
+    lineHeight: 23,
     marginBottom: Spacing.lg,
   },
   entitiesContainer: {
-    backgroundColor: Colors.surfaceLight,
+    backgroundColor: Colors.background,
     borderRadius: BorderRadius.md,
+    borderWidth: 1,
+    borderColor: Colors.borderLight,
     padding: Spacing.md,
     gap: Spacing.sm,
   },
@@ -266,7 +264,7 @@ const styles = StyleSheet.create({
   entityValue: {
     fontSize: FontSize.sm,
     color: Colors.text,
-    fontWeight: FontWeight.medium,
+    fontWeight: FontWeight.semibold,
     textAlign: 'right',
     flex: 1,
     marginLeft: Spacing.md,
@@ -325,29 +323,27 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: Spacing.md,
     paddingVertical: Spacing.sm,
-    backgroundColor: Colors.surfaceLight,
+    backgroundColor: Colors.primarySoft,
     borderRadius: BorderRadius.md,
     gap: Spacing.xs,
-    borderWidth: 1,
-    borderColor: Colors.border,
   },
   altButtonText: {
     fontSize: FontSize.sm,
-    color: Colors.text,
-    fontWeight: FontWeight.medium,
+    color: Colors.primary,
+    fontWeight: FontWeight.semibold,
   },
   completedBanner: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     paddingVertical: Spacing.md,
-    backgroundColor: Colors.success + '15',
+    backgroundColor: Colors.successSoft,
     gap: Spacing.xs,
   },
   completedText: {
     fontSize: FontSize.sm,
     color: Colors.success,
-    fontWeight: FontWeight.medium,
+    fontWeight: FontWeight.semibold,
   },
   compactCard: {
     flexDirection: 'row',
@@ -360,9 +356,10 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: Colors.border,
     overflow: 'hidden',
+    ...Shadows.card,
   },
   completedCard: {
-    opacity: 0.7,
+    opacity: 0.65,
   },
   intentStrip: {
     width: 3,
@@ -373,9 +370,9 @@ const styles = StyleSheet.create({
     borderBottomLeftRadius: BorderRadius.lg,
   },
   compactImage: {
-    width: 44,
-    height: 44,
-    borderRadius: BorderRadius.sm,
+    width: 46,
+    height: 46,
+    borderRadius: BorderRadius.md,
     marginLeft: Spacing.sm,
   },
   compactContent: {
@@ -385,6 +382,7 @@ const styles = StyleSheet.create({
   compactTitle: {
     fontSize: FontSize.md,
     fontWeight: FontWeight.semibold,
+    letterSpacing: -0.2,
     color: Colors.text,
   },
   compactSummary: {

@@ -16,7 +16,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import * as ImagePicker from 'expo-image-picker';
 import * as Clipboard from 'expo-clipboard';
-import { Colors, Spacing, BorderRadius, FontSize, FontWeight } from '../constants/theme';
+import { Colors, Shadows, Spacing, BorderRadius, FontSize, FontWeight } from '../constants/theme';
 import { AnalyzingOverlay } from '../components/AnalyzingOverlay';
 import { useApp } from '../context/AppContext';
 import { useAuth } from '../context/AuthContext';
@@ -151,6 +151,36 @@ export function AddScreen({ navigation }: any) {
     }
   };
 
+  const captureOptions = [
+    {
+      key: 'screenshot',
+      icon: 'images' as const,
+      tint: Colors.primarySoft,
+      tintColor: Colors.primary,
+      label: 'Screenshot',
+      desc: 'From camera roll',
+      onPress: () => pickImage(false),
+    },
+    {
+      key: 'photo',
+      icon: 'camera' as const,
+      tint: Colors.secondarySoft,
+      tintColor: Colors.secondary,
+      label: 'Photo',
+      desc: 'Take a picture',
+      onPress: () => pickImage(true),
+    },
+    {
+      key: 'paste',
+      icon: 'clipboard' as const,
+      tint: Colors.accentSoft,
+      tintColor: Colors.accent,
+      label: 'Paste',
+      desc: 'From clipboard',
+      onPress: pasteFromClipboard,
+    },
+  ];
+
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
       <AnalyzingOverlay visible={isAnalyzing} imageUri={selectedImage ?? undefined} />
@@ -172,54 +202,33 @@ export function AddScreen({ navigation }: any) {
           </View>
 
           <View style={styles.inputSection}>
-            <Text style={styles.sectionLabel}>CAPTURE</Text>
+            <Text style={styles.sectionLabel}>Capture</Text>
             <View style={styles.captureButtons}>
-              <TouchableOpacity
-                style={styles.captureButton}
-                onPress={() => pickImage(false)}
-                activeOpacity={0.7}
-              >
-                <View style={[styles.captureIcon, { backgroundColor: Colors.primary + '15' }]}>
-                  <Ionicons name="images" size={28} color={Colors.primary} />
-                </View>
-                <Text style={styles.captureLabel}>Screenshot</Text>
-                <Text style={styles.captureDesc}>From camera roll</Text>
-              </TouchableOpacity>
-
-              <TouchableOpacity
-                style={styles.captureButton}
-                onPress={() => pickImage(true)}
-                activeOpacity={0.7}
-              >
-                <View style={[styles.captureIcon, { backgroundColor: Colors.secondary + '15' }]}>
-                  <Ionicons name="camera" size={28} color={Colors.secondary} />
-                </View>
-                <Text style={styles.captureLabel}>Photo</Text>
-                <Text style={styles.captureDesc}>Take a picture</Text>
-              </TouchableOpacity>
-
-              <TouchableOpacity
-                style={styles.captureButton}
-                onPress={pasteFromClipboard}
-                activeOpacity={0.7}
-              >
-                <View style={[styles.captureIcon, { backgroundColor: Colors.accent + '15' }]}>
-                  <Ionicons name="clipboard" size={28} color={Colors.accent} />
-                </View>
-                <Text style={styles.captureLabel}>Paste</Text>
-                <Text style={styles.captureDesc}>From clipboard</Text>
-              </TouchableOpacity>
+              {captureOptions.map((opt) => (
+                <TouchableOpacity
+                  key={opt.key}
+                  style={styles.captureButton}
+                  onPress={opt.onPress}
+                  activeOpacity={0.7}
+                >
+                  <View style={[styles.captureIcon, { backgroundColor: opt.tint }]}>
+                    <Ionicons name={opt.icon} size={26} color={opt.tintColor} />
+                  </View>
+                  <Text style={styles.captureLabel}>{opt.label}</Text>
+                  <Text style={styles.captureDesc}>{opt.desc}</Text>
+                </TouchableOpacity>
+              ))}
             </View>
           </View>
 
           <View style={styles.dividerRow}>
             <View style={styles.dividerLine} />
-            <Text style={styles.dividerText}>OR</Text>
+            <Text style={styles.dividerText}>or</Text>
             <View style={styles.dividerLine} />
           </View>
 
           <View style={styles.inputSection}>
-            <Text style={styles.sectionLabel}>TYPE OR PASTE</Text>
+            <Text style={styles.sectionLabel}>Type or paste</Text>
             <View style={styles.textInputContainer}>
               <TextInput
                 style={styles.textInput}
@@ -236,8 +245,8 @@ export function AddScreen({ navigation }: any) {
                   onPress={processText}
                   activeOpacity={0.8}
                 >
-                  <Ionicons name="arrow-forward" size={20} color="#FFF" />
                   <Text style={styles.analyzeText}>Analyze</Text>
+                  <Ionicons name="arrow-forward" size={18} color="#FFF" />
                 </TouchableOpacity>
               )}
             </View>
@@ -245,18 +254,23 @@ export function AddScreen({ navigation }: any) {
 
           <View style={styles.tipsSection}>
             <Text style={styles.tipsTitle}>What works great</Text>
-            {[
-              'Screenshots of event invites or messages with plans',
-              'Product pages from any shopping app or website',
-              'Restaurant or travel posts from Instagram/TikTok',
-              'Bill statements or payment due notices',
-              'Study notes or lecture slides',
-            ].map((tip, idx) => (
-              <View key={idx} style={styles.tipRow}>
-                <Ionicons name="checkmark-circle" size={16} color={Colors.success} />
-                <Text style={styles.tipText}>{tip}</Text>
-              </View>
-            ))}
+            <View style={styles.tipsCard}>
+              {[
+                'Screenshots of event invites or messages with plans',
+                'Product pages from any shopping app or website',
+                'Restaurant or travel posts from Instagram/TikTok',
+                'Bill statements or payment due notices',
+                'Study notes or lecture slides',
+              ].map((tip, idx, arr) => (
+                <View
+                  key={idx}
+                  style={[styles.tipRow, idx < arr.length - 1 && styles.tipRowBorder]}
+                >
+                  <Ionicons name="checkmark-circle" size={18} color={Colors.success} />
+                  <Text style={styles.tipText}>{tip}</Text>
+                </View>
+              ))}
+            </View>
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
@@ -277,12 +291,13 @@ const styles = StyleSheet.create({
   },
   header: {
     paddingHorizontal: Spacing.xl,
-    paddingTop: Spacing.lg,
+    paddingTop: Spacing.md,
     paddingBottom: Spacing.xl,
   },
   title: {
-    fontSize: FontSize.xxxl,
-    fontWeight: FontWeight.heavy,
+    fontSize: 28,
+    fontWeight: FontWeight.bold,
+    letterSpacing: -0.5,
     color: Colors.text,
   },
   subtitle: {
@@ -297,7 +312,8 @@ const styles = StyleSheet.create({
     fontSize: FontSize.xs,
     fontWeight: FontWeight.semibold,
     color: Colors.textTertiary,
-    letterSpacing: 1.5,
+    letterSpacing: 1.2,
+    textTransform: 'uppercase',
     marginBottom: Spacing.md,
   },
   captureButtons: {
@@ -307,16 +323,18 @@ const styles = StyleSheet.create({
   captureButton: {
     flex: 1,
     backgroundColor: Colors.surface,
-    borderRadius: BorderRadius.lg,
-    padding: Spacing.lg,
+    borderRadius: BorderRadius.xl,
+    paddingVertical: Spacing.xl,
+    paddingHorizontal: Spacing.sm,
     alignItems: 'center',
     borderWidth: 1,
     borderColor: Colors.border,
+    ...Shadows.card,
   },
   captureIcon: {
-    width: 56,
-    height: 56,
-    borderRadius: BorderRadius.md,
+    width: 58,
+    height: 58,
+    borderRadius: 18,
     justifyContent: 'center',
     alignItems: 'center',
     marginBottom: Spacing.md,
@@ -324,6 +342,7 @@ const styles = StyleSheet.create({
   captureLabel: {
     fontSize: FontSize.md,
     fontWeight: FontWeight.semibold,
+    letterSpacing: -0.2,
     color: Colors.text,
   },
   captureDesc: {
@@ -346,20 +365,22 @@ const styles = StyleSheet.create({
   dividerText: {
     fontSize: FontSize.xs,
     color: Colors.textTertiary,
-    fontWeight: FontWeight.semibold,
+    fontWeight: FontWeight.medium,
   },
   textInputContainer: {
     backgroundColor: Colors.surface,
-    borderRadius: BorderRadius.lg,
+    borderRadius: BorderRadius.xl,
     borderWidth: 1,
     borderColor: Colors.border,
     overflow: 'hidden',
+    ...Shadows.card,
   },
   textInput: {
     padding: Spacing.lg,
     fontSize: FontSize.md,
     color: Colors.text,
-    minHeight: 100,
+    minHeight: 110,
+    lineHeight: 22,
   },
   analyzeButton: {
     flexDirection: 'row',
@@ -367,9 +388,11 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     backgroundColor: Colors.primary,
     margin: Spacing.md,
+    marginTop: 0,
     paddingVertical: Spacing.md,
     borderRadius: BorderRadius.md,
     gap: Spacing.sm,
+    ...Shadows.button,
   },
   analyzeText: {
     fontSize: FontSize.md,
@@ -379,22 +402,37 @@ const styles = StyleSheet.create({
   tipsSection: {
     paddingHorizontal: Spacing.xl,
     paddingTop: Spacing.xxl,
-    gap: Spacing.md,
   },
   tipsTitle: {
-    fontSize: FontSize.sm,
+    fontSize: FontSize.xs,
     fontWeight: FontWeight.semibold,
     color: Colors.textTertiary,
-    marginBottom: Spacing.xs,
+    letterSpacing: 1.2,
+    textTransform: 'uppercase',
+    marginBottom: Spacing.md,
+  },
+  tipsCard: {
+    backgroundColor: Colors.surface,
+    borderRadius: BorderRadius.lg,
+    borderWidth: 1,
+    borderColor: Colors.border,
+    paddingHorizontal: Spacing.lg,
+    ...Shadows.card,
   },
   tipRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: Spacing.sm,
+    gap: Spacing.md,
+    paddingVertical: Spacing.md,
+  },
+  tipRowBorder: {
+    borderBottomWidth: 1,
+    borderBottomColor: Colors.borderLight,
   },
   tipText: {
     fontSize: FontSize.sm,
     color: Colors.textSecondary,
     flex: 1,
+    lineHeight: 20,
   },
 });

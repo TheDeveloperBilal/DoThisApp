@@ -4,13 +4,12 @@ import {
   Text,
   StyleSheet,
   ScrollView,
-  TouchableOpacity,
   StatusBar,
   Alert,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Colors, Spacing, BorderRadius, FontSize, FontWeight } from '../constants/theme';
+import { Colors, Shadows, Spacing, BorderRadius, FontSize, FontWeight } from '../constants/theme';
 import { ActionCard } from '../components/ActionCard';
 import { useApp } from '../context/AppContext';
 import { useAuth } from '../context/AuthContext';
@@ -86,7 +85,7 @@ export function HomeScreen() {
 
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
-      <StatusBar barStyle="light-content" backgroundColor={Colors.background} />
+      <StatusBar barStyle="dark-content" backgroundColor={Colors.background} />
       <View style={styles.header}>
         <View>
           <Text style={styles.greeting}>DoThis</Text>
@@ -108,7 +107,7 @@ export function HomeScreen() {
         {state.actions.length === 0 ? (
           <View style={styles.emptyState}>
             <View style={styles.emptyIconContainer}>
-              <Ionicons name="camera-outline" size={48} color={Colors.primary} />
+              <Ionicons name="camera-outline" size={42} color={Colors.primary} />
             </View>
             <Text style={styles.emptyTitle}>No actions yet</Text>
             <Text style={styles.emptySubtitle}>
@@ -122,7 +121,9 @@ export function HomeScreen() {
                 { icon: 'receipt-outline', text: 'Bill photos create payment reminders' },
               ].map((hint, idx) => (
                 <View key={idx} style={styles.hintRow}>
-                  <Ionicons name={hint.icon as any} size={18} color={Colors.primaryLight} />
+                  <View style={styles.hintIcon}>
+                    <Ionicons name={hint.icon as any} size={18} color={Colors.primary} />
+                  </View>
                   <Text style={styles.hintText}>{hint.text}</Text>
                 </View>
               ))}
@@ -133,7 +134,7 @@ export function HomeScreen() {
             {pendingActions.length > 0 && (
               <>
                 <Text style={styles.sectionTitle}>
-                  Pending Actions ({pendingActions.length})
+                  Pending · {pendingActions.length}
                 </Text>
                 {pendingActions.map((action) => (
                   <ActionCard
@@ -149,7 +150,7 @@ export function HomeScreen() {
             {completedActions.length > 0 && (
               <>
                 <Text style={styles.sectionTitle}>
-                  Completed ({completedActions.length})
+                  Completed · {completedActions.length}
                 </Text>
                 {completedActions.map((action) => (
                   <ActionCard key={action.id} action={action} compact />
@@ -173,11 +174,13 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     paddingHorizontal: Spacing.xl,
-    paddingVertical: Spacing.lg,
+    paddingTop: Spacing.md,
+    paddingBottom: Spacing.lg,
   },
   greeting: {
-    fontSize: FontSize.xxxl,
-    fontWeight: FontWeight.heavy,
+    fontSize: 28,
+    fontWeight: FontWeight.bold,
+    letterSpacing: -0.5,
     color: Colors.text,
   },
   subtitle: {
@@ -188,11 +191,14 @@ const styles = StyleSheet.create({
   usageBadge: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: Colors.primary + '15',
+    backgroundColor: Colors.surface,
+    borderWidth: 1,
+    borderColor: Colors.border,
     paddingHorizontal: Spacing.md,
     paddingVertical: Spacing.sm,
     borderRadius: BorderRadius.full,
     gap: 4,
+    ...Shadows.card,
   },
   usageText: {
     fontSize: FontSize.sm,
@@ -203,29 +209,28 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   feedContent: {
-    paddingBottom: 100,
+    paddingBottom: 120,
   },
   sectionTitle: {
-    fontSize: FontSize.sm,
+    fontSize: FontSize.xs,
     fontWeight: FontWeight.semibold,
     color: Colors.textTertiary,
     textTransform: 'uppercase',
-    letterSpacing: 1,
+    letterSpacing: 1.2,
     paddingHorizontal: Spacing.xl,
-    paddingVertical: Spacing.md,
+    paddingTop: Spacing.lg,
+    paddingBottom: Spacing.sm,
   },
   emptyState: {
-    flex: 1,
     alignItems: 'center',
-    justifyContent: 'center',
     paddingHorizontal: Spacing.xxxl,
     paddingTop: Spacing.huge,
   },
   emptyIconContainer: {
-    width: 100,
-    height: 100,
-    borderRadius: 50,
-    backgroundColor: Colors.primary + '15',
+    width: 96,
+    height: 96,
+    borderRadius: 32,
+    backgroundColor: Colors.primarySoft,
     justifyContent: 'center',
     alignItems: 'center',
     marginBottom: Spacing.xl,
@@ -233,6 +238,7 @@ const styles = StyleSheet.create({
   emptyTitle: {
     fontSize: FontSize.xxl,
     fontWeight: FontWeight.bold,
+    letterSpacing: -0.3,
     color: Colors.text,
     marginBottom: Spacing.sm,
   },
@@ -240,26 +246,37 @@ const styles = StyleSheet.create({
     fontSize: FontSize.md,
     color: Colors.textSecondary,
     textAlign: 'center',
-    lineHeight: 22,
+    lineHeight: 23,
     marginBottom: Spacing.xxxl,
   },
   emptyHints: {
     width: '100%',
-    gap: Spacing.lg,
+    gap: Spacing.sm,
   },
   hintRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.md,
     backgroundColor: Colors.surface,
-    padding: Spacing.lg,
-    borderRadius: BorderRadius.md,
+    padding: Spacing.md,
+    paddingHorizontal: Spacing.lg,
+    borderRadius: BorderRadius.lg,
     borderWidth: 1,
     borderColor: Colors.border,
+    ...Shadows.card,
+  },
+  hintIcon: {
+    width: 36,
+    height: 36,
+    borderRadius: 12,
+    backgroundColor: Colors.primarySoft,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   hintText: {
     fontSize: FontSize.sm,
     color: Colors.textSecondary,
     flex: 1,
+    lineHeight: 20,
   },
 });
