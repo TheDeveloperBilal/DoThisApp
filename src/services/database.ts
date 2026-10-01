@@ -1,6 +1,6 @@
 import { supabase } from './supabase';
 import { DoThisAction, AIAnalysisResult, Collection } from '../types';
-import * as FileSystem from 'expo-file-system';
+import { File } from 'expo-file-system';
 import { decode } from 'base64-arraybuffer';
 
 const SCREENSHOTS_BUCKET = 'screenshots';
@@ -33,9 +33,7 @@ function logError(context: string, error: unknown): void {
  */
 export async function uploadScreenshot(userId: string, imageUri: string): Promise<string> {
   try {
-    const base64 = await FileSystem.readAsStringAsync(imageUri, {
-      encoding: FileSystem.EncodingType.Base64,
-    });
+    const base64 = await new File(imageUri).base64();
 
     const fileName = `${userId}/${Date.now()}.jpg`;
 

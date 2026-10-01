@@ -1,4 +1,4 @@
-import * as FileSystem from 'expo-file-system';
+import { File } from 'expo-file-system';
 import { supabase } from './supabase';
 import { AIAnalysisResult } from '../types';
 
@@ -31,9 +31,7 @@ async function invokeAI(body: Record<string, unknown>): Promise<any> {
 }
 
 export async function analyzeImage(imageUri: string): Promise<AIAnalysisResult> {
-  const base64 = await FileSystem.readAsStringAsync(imageUri, {
-    encoding: FileSystem.EncodingType.Base64,
-  });
+  const base64 = await new File(imageUri).base64();
 
   const data = await invokeAI({
     mode: 'analyze',
