@@ -154,6 +154,10 @@ All tables have RLS policies ensuring users can only access their own data.
 | Ask | AskScreen | AI chat with saved actions as context |
 | Profile | ProfileScreen | Plan info, usage stats, sign out |
 
+## Contributing
+
+Contributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for setup, pull request, and issue guidelines. Please never commit `.env` files or real API keys.
+
 ## License
 
-MIT
+MIT. See [LICENSE](LICENSE) for details.
