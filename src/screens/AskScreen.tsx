@@ -12,7 +12,7 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Colors, Spacing, BorderRadius, FontSize, FontWeight } from '../constants/theme';
+import { Colors, Shadows, Spacing, BorderRadius, FontSize, FontWeight } from '../constants/theme';
 import { useApp } from '../context/AppContext';
 import { askAI } from '../services/ai';
 
@@ -90,6 +90,8 @@ export function AskScreen() {
     setTimeout(() => scrollRef.current?.scrollToEnd({ animated: true }), 100);
   };
 
+  const hasText = input.trim().length > 0;
+
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
       <View style={styles.header}>
@@ -111,7 +113,7 @@ export function AskScreen() {
           {messages.length === 0 ? (
             <View style={styles.emptyState}>
               <View style={styles.emptyIcon}>
-                <Ionicons name="chatbubble-ellipses-outline" size={40} color={Colors.primary} />
+                <Ionicons name="chatbubble-ellipses-outline" size={38} color={Colors.primary} />
               </View>
               <Text style={styles.emptyTitle}>Ask me anything</Text>
               <Text style={styles.emptySubtitle}>
@@ -125,8 +127,9 @@ export function AskScreen() {
                     onPress={() => {
                       setInput(s);
                     }}
+                    activeOpacity={0.7}
                   >
-                    <Ionicons name="search" size={14} color={Colors.primaryLight} />
+                    <Ionicons name="search" size={15} color={Colors.primary} />
                     <Text style={styles.suggestionText}>{s}</Text>
                   </TouchableOpacity>
                 ))}
@@ -138,8 +141,8 @@ export function AskScreen() {
                 <View
                   key={msg.id}
                   style={[
-                    styles.messageBubble,
-                    msg.isUser ? styles.userBubble : styles.botBubble,
+                    styles.messageRow,
+                    msg.isUser ? styles.userRow : styles.botRow,
                   ]}
                 >
                   {!msg.isUser && (
@@ -149,8 +152,8 @@ export function AskScreen() {
                   )}
                   <View
                     style={[
-                      styles.bubbleContent,
-                      msg.isUser ? styles.userBubbleContent : styles.botBubbleContent,
+                      styles.bubble,
+                      msg.isUser ? styles.userBubble : styles.botBubble,
                     ]}
                   >
                     <Text
@@ -165,11 +168,11 @@ export function AskScreen() {
                 </View>
               ))}
               {isLoading && (
-                <View style={[styles.messageBubble, styles.botBubble]}>
+                <View style={[styles.messageRow, styles.botRow]}>
                   <View style={styles.botAvatar}>
                     <Ionicons name="flash" size={14} color={Colors.primary} />
                   </View>
-                  <View style={[styles.bubbleContent, styles.botBubbleContent]}>
+                  <View style={[styles.bubble, styles.botBubble]}>
                     <ActivityIndicator size="small" color={Colors.primary} />
                   </View>
                 </View>
@@ -190,17 +193,15 @@ export function AskScreen() {
               returnKeyType="send"
             />
             <TouchableOpacity
-              style={[
-                styles.sendButton,
-                input.trim().length > 0 && !isLoading && styles.sendButtonActive,
-              ]}
+              style={[styles.sendButton, hasText && !isLoading && styles.sendButtonActive]}
               onPress={handleSend}
-              disabled={input.trim().length === 0 || isLoading}
+              disabled={!hasText || isLoading}
+              activeOpacity={0.8}
             >
               <Ionicons
                 name="arrow-up"
                 size={20}
-                color={input.trim().length > 0 ? '#FFF' : Colors.textTertiary}
+                color={hasText ? '#FFF' : Colors.textTertiary}
               />
             </TouchableOpacity>
           </View>
@@ -217,12 +218,13 @@ const styles = StyleSheet.create({
   },
   header: {
     paddingHorizontal: Spacing.xl,
-    paddingTop: Spacing.lg,
+    paddingTop: Spacing.md,
     paddingBottom: Spacing.md,
   },
   title: {
-    fontSize: FontSize.xxxl,
-    fontWeight: FontWeight.heavy,
+    fontSize: 28,
+    fontWeight: FontWeight.bold,
+    letterSpacing: -0.5,
     color: Colors.text,
   },
   subtitle: {
@@ -242,10 +244,10 @@ const styles = StyleSheet.create({
     paddingTop: Spacing.huge,
   },
   emptyIcon: {
-    width: 80,
-    height: 80,
-    borderRadius: 40,
-    backgroundColor: Colors.primary + '15',
+    width: 88,
+    height: 88,
+    borderRadius: 30,
+    backgroundColor: Colors.primarySoft,
     justifyContent: 'center',
     alignItems: 'center',
     marginBottom: Spacing.xl,
@@ -253,6 +255,7 @@ const styles = StyleSheet.create({
   emptyTitle: {
     fontSize: FontSize.xl,
     fontWeight: FontWeight.bold,
+    letterSpacing: -0.3,
     color: Colors.text,
     marginBottom: Spacing.sm,
   },
@@ -260,7 +263,7 @@ const styles = StyleSheet.create({
     fontSize: FontSize.md,
     color: Colors.textSecondary,
     textAlign: 'center',
-    lineHeight: 22,
+    lineHeight: 23,
     marginBottom: Spacing.xxl,
   },
   suggestions: {
@@ -274,62 +277,68 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.lg,
     paddingVertical: Spacing.md,
     borderRadius: BorderRadius.md,
-    gap: Spacing.sm,
+    gap: Spacing.md,
     borderWidth: 1,
     borderColor: Colors.border,
+    ...Shadows.card,
   },
   suggestionText: {
     fontSize: FontSize.md,
     color: Colors.textSecondary,
+    flex: 1,
   },
-  messageBubble: {
+  messageRow: {
     flexDirection: 'row',
     marginBottom: Spacing.md,
     gap: Spacing.sm,
   },
-  userBubble: {
+  userRow: {
     justifyContent: 'flex-end',
   },
-  botBubble: {
+  botRow: {
     justifyContent: 'flex-start',
   },
   botAvatar: {
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-    backgroundColor: Colors.primary + '20',
+    width: 30,
+    height: 30,
+    borderRadius: 15,
+    backgroundColor: Colors.primarySoft,
     justifyContent: 'center',
     alignItems: 'center',
     marginTop: 4,
   },
-  bubbleContent: {
+  bubble: {
     maxWidth: '80%',
-    padding: Spacing.md,
+    paddingHorizontal: Spacing.lg,
+    paddingVertical: Spacing.md,
     borderRadius: BorderRadius.lg,
   },
-  userBubbleContent: {
+  userBubble: {
     backgroundColor: Colors.primary,
-    borderBottomRightRadius: 4,
+    borderBottomRightRadius: 6,
+    ...Shadows.button,
   },
-  botBubbleContent: {
+  botBubble: {
     backgroundColor: Colors.surface,
-    borderBottomLeftRadius: 4,
+    borderBottomLeftRadius: 6,
     borderWidth: 1,
     borderColor: Colors.border,
+    ...Shadows.card,
   },
   messageText: {
     fontSize: FontSize.md,
     color: Colors.text,
-    lineHeight: 22,
+    lineHeight: 23,
   },
   userMessageText: {
     color: '#FFF',
   },
   inputContainer: {
     paddingHorizontal: Spacing.lg,
-    paddingVertical: Spacing.md,
+    paddingTop: Spacing.md,
+    paddingBottom: Spacing.md,
     borderTopWidth: 1,
-    borderTopColor: Colors.border,
+    borderTopColor: Colors.borderLight,
     backgroundColor: Colors.background,
   },
   inputRow: {
@@ -339,24 +348,28 @@ const styles = StyleSheet.create({
     borderRadius: BorderRadius.full,
     borderWidth: 1,
     borderColor: Colors.border,
-    paddingHorizontal: Spacing.lg,
+    paddingLeft: Spacing.xl,
+    paddingRight: Spacing.sm,
+    paddingVertical: Spacing.sm,
     gap: Spacing.sm,
+    ...Shadows.card,
   },
   input: {
     flex: 1,
     fontSize: FontSize.md,
     color: Colors.text,
-    paddingVertical: Spacing.md,
+    paddingVertical: Spacing.sm,
   },
   sendButton: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
+    width: 38,
+    height: 38,
+    borderRadius: 19,
     backgroundColor: Colors.surfaceLight,
     justifyContent: 'center',
     alignItems: 'center',
   },
   sendButtonActive: {
     backgroundColor: Colors.primary,
+    ...Shadows.button,
   },
 });

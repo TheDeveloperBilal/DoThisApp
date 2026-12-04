@@ -95,14 +95,14 @@ export const ACTION_ICONS: Record<ActionType, string> = {
 };
 
 export const CONTENT_TYPE_COLORS: Record<ContentType, string> = {
-  event: '#6C5CE7',
-  message: '#00CEC9',
-  product: '#FD79A8',
-  place: '#00B894',
-  bill: '#FDCB6E',
-  travel: '#74B9FF',
-  note: '#A29BFE',
-  recipe: '#E17055',
-  job: '#636E72',
-  general: '#DFE6E9',
+  event: '#4F46E5',
+  message: '#0D9488',
+  product: '#DB2777',
+  place: '#059669',
+  bill: '#D97706',
+  travel: '#0284C7',
+  note: '#7C3AED',
+  recipe: '#EA580C',
+  job: '#475569',
+  general: '#64748B',
 };

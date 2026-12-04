@@ -8,9 +8,9 @@ import {
   Image,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Colors, Spacing, BorderRadius, FontSize, FontWeight } from '../constants/theme';
+import { Colors, Shadows, Spacing, BorderRadius, FontSize, FontWeight } from '../constants/theme';
 
-const { width, height } = Dimensions.get('window');
+const { width } = Dimensions.get('window');
 
 interface AnalyzingOverlayProps {
   visible: boolean;
@@ -35,7 +35,7 @@ export function AnalyzingOverlay({ visible, imageUri }: AnalyzingOverlayProps) {
 
       Animated.loop(
         Animated.sequence([
-          Animated.timing(pulseAnim, { toValue: 1.15, duration: 800, useNativeDriver: true }),
+          Animated.timing(pulseAnim, { toValue: 1.12, duration: 800, useNativeDriver: true }),
           Animated.timing(pulseAnim, { toValue: 1, duration: 800, useNativeDriver: true }),
         ])
       ).start();
@@ -76,7 +76,7 @@ export function AnalyzingOverlay({ visible, imageUri }: AnalyzingOverlayProps) {
 
   return (
     <Animated.View style={[styles.overlay, { opacity: fadeAnim }]}>
-      <View style={styles.content}>
+      <View style={styles.card}>
         {imageUri && (
           <View style={styles.imageContainer}>
             <Image source={{ uri: imageUri }} style={styles.previewImage} resizeMode="cover" />
@@ -90,10 +90,10 @@ export function AnalyzingOverlay({ visible, imageUri }: AnalyzingOverlayProps) {
         )}
 
         <Animated.View style={[styles.iconContainer, { transform: [{ scale: pulseAnim }] }]}>
-          <Ionicons name="scan" size={40} color={Colors.primary} />
+          <Ionicons name="scan" size={36} color={Colors.primary} />
         </Animated.View>
 
-        <Text style={styles.title}>Analyzing...</Text>
+        <Text style={styles.title}>Analyzing</Text>
         <Text style={styles.subtitle}>DoThis is reading your content</Text>
 
         <View style={styles.dotsContainer}>
@@ -127,23 +127,30 @@ export function AnalyzingOverlay({ visible, imageUri }: AnalyzingOverlayProps) {
 const styles = StyleSheet.create({
   overlay: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: Colors.background + 'F5',
+    backgroundColor: 'rgba(245, 246, 248, 0.96)',
     justifyContent: 'center',
     alignItems: 'center',
     zIndex: 100,
   },
-  content: {
+  card: {
+    width: width * 0.84,
+    backgroundColor: Colors.surface,
+    borderRadius: BorderRadius.xxl,
+    borderWidth: 1,
+    borderColor: Colors.border,
     alignItems: 'center',
-    paddingHorizontal: Spacing.xxxl,
+    paddingHorizontal: Spacing.xxl,
+    paddingVertical: Spacing.xxxl,
+    ...Shadows.raised,
   },
   imageContainer: {
-    width: width * 0.5,
-    height: width * 0.5 * 0.75,
+    width: '100%',
+    aspectRatio: 4 / 3,
     borderRadius: BorderRadius.lg,
     overflow: 'hidden',
-    marginBottom: Spacing.xxl,
-    borderWidth: 2,
-    borderColor: Colors.primary + '40',
+    marginBottom: Spacing.xl,
+    borderWidth: 1,
+    borderColor: Colors.border,
   },
   previewImage: {
     width: '100%',
@@ -157,33 +164,34 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.primary,
     shadowColor: Colors.primary,
     shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.8,
+    shadowOpacity: 0.6,
     shadowRadius: 10,
   },
   iconContainer: {
-    width: 80,
-    height: 80,
-    borderRadius: 40,
-    backgroundColor: Colors.primary + '15',
+    width: 76,
+    height: 76,
+    borderRadius: 24,
+    backgroundColor: Colors.primarySoft,
     justifyContent: 'center',
     alignItems: 'center',
-    marginBottom: Spacing.xl,
+    marginBottom: Spacing.lg,
   },
   title: {
-    fontSize: FontSize.xxl,
+    fontSize: FontSize.xl,
     fontWeight: FontWeight.bold,
+    letterSpacing: -0.3,
     color: Colors.text,
-    marginBottom: Spacing.sm,
+    marginBottom: Spacing.xs,
   },
   subtitle: {
     fontSize: FontSize.md,
     color: Colors.textSecondary,
-    marginBottom: Spacing.xl,
+    marginBottom: Spacing.lg,
   },
   dotsContainer: {
     flexDirection: 'row',
     gap: Spacing.sm,
-    marginBottom: Spacing.xxl,
+    marginBottom: Spacing.xl,
   },
   dot: {
     width: 8,
@@ -191,7 +199,7 @@ const styles = StyleSheet.create({
     borderRadius: 4,
   },
   steps: {
-    gap: Spacing.md,
+    gap: Spacing.sm,
   },
   stepRow: {
     flexDirection: 'row',

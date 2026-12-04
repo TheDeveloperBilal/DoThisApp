@@ -9,7 +9,7 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Colors, Spacing, BorderRadius, FontSize, FontWeight } from '../constants/theme';
+import { Colors, Shadows, Spacing, BorderRadius, FontSize, FontWeight } from '../constants/theme';
 import { useApp } from '../context/AppContext';
 import { useAuth } from '../context/AuthContext';
 
@@ -68,7 +68,14 @@ export function ProfileScreen() {
 
         <View style={styles.planCard}>
           <View style={styles.planHeader}>
-            <View>
+            <View style={styles.planIcon}>
+              <Ionicons
+                name={state.isPro ? 'diamond' : 'flash'}
+                size={20}
+                color={Colors.primary}
+              />
+            </View>
+            <View style={styles.planInfo}>
               <Text style={styles.planLabel}>
                 {state.isPro ? 'Growth Plan' : 'Free Plan'}
               </Text>
@@ -80,7 +87,6 @@ export function ProfileScreen() {
             </View>
             {!state.isPro && (
               <TouchableOpacity style={styles.upgradeButton} activeOpacity={0.8}>
-                <Ionicons name="rocket" size={16} color="#FFF" />
                 <Text style={styles.upgradeText}>Upgrade</Text>
               </TouchableOpacity>
             )}
@@ -108,14 +114,14 @@ export function ProfileScreen() {
         </View>
 
         <TouchableOpacity style={styles.referralCard} activeOpacity={0.7}>
+          <View style={styles.referralIcon}>
+            <Ionicons name="gift" size={22} color={Colors.accent} />
+          </View>
           <View style={styles.referralLeft}>
-            <Ionicons name="gift" size={24} color={Colors.accent} />
-            <View>
-              <Text style={styles.referralTitle}>Invite Friends</Text>
-              <Text style={styles.referralDesc}>
-                Get +20 actions per friend who joins
-              </Text>
-            </View>
+            <Text style={styles.referralTitle}>Invite Friends</Text>
+            <Text style={styles.referralDesc}>
+              Get +20 actions per friend who joins
+            </Text>
           </View>
           <Ionicons name="chevron-forward" size={20} color={Colors.textTertiary} />
         </TouchableOpacity>
@@ -133,11 +139,13 @@ export function ProfileScreen() {
                   ]}
                   activeOpacity={0.7}
                 >
-                  <Ionicons
-                    name={item.icon as any}
-                    size={20}
-                    color={Colors.textSecondary}
-                  />
+                  <View style={styles.menuItemIcon}>
+                    <Ionicons
+                      name={item.icon as any}
+                      size={19}
+                      color={Colors.textSecondary}
+                    />
+                  </View>
                   <View style={styles.menuItemContent}>
                     <Text style={styles.menuItemLabel}>{item.label}</Text>
                     <Text style={styles.menuItemDesc}>{item.desc}</Text>
@@ -158,7 +166,7 @@ export function ProfileScreen() {
           onPress={handleSignOut}
           activeOpacity={0.7}
         >
-          <Ionicons name="log-out-outline" size={20} color={Colors.error} />
+          <Ionicons name="log-out-outline" size={19} color={Colors.error} />
           <Text style={styles.signOutText}>Sign Out</Text>
         </TouchableOpacity>
 
@@ -180,12 +188,13 @@ const styles = StyleSheet.create({
   },
   header: {
     paddingHorizontal: Spacing.xl,
-    paddingTop: Spacing.lg,
+    paddingTop: Spacing.md,
     paddingBottom: Spacing.xl,
   },
   title: {
-    fontSize: FontSize.xxxl,
-    fontWeight: FontWeight.heavy,
+    fontSize: 28,
+    fontWeight: FontWeight.bold,
+    letterSpacing: -0.5,
     color: Colors.text,
   },
   planCard: {
@@ -194,17 +203,30 @@ const styles = StyleSheet.create({
     borderRadius: BorderRadius.xl,
     padding: Spacing.xl,
     borderWidth: 1,
-    borderColor: Colors.primary + '30',
+    borderColor: Colors.primary + '35',
     marginBottom: Spacing.lg,
+    ...Shadows.card,
   },
   planHeader: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
     alignItems: 'center',
+    gap: Spacing.md,
+  },
+  planIcon: {
+    width: 44,
+    height: 44,
+    borderRadius: 14,
+    backgroundColor: Colors.primarySoft,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  planInfo: {
+    flex: 1,
   },
   planLabel: {
     fontSize: FontSize.lg,
     fontWeight: FontWeight.bold,
+    letterSpacing: -0.2,
     color: Colors.text,
   },
   planDesc: {
@@ -213,13 +235,11 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   upgradeButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
     backgroundColor: Colors.primary,
     paddingHorizontal: Spacing.lg,
     paddingVertical: Spacing.sm,
     borderRadius: BorderRadius.full,
-    gap: Spacing.xs,
+    ...Shadows.button,
   },
   upgradeText: {
     fontSize: FontSize.sm,
@@ -247,19 +267,25 @@ const styles = StyleSheet.create({
   referralCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
     marginHorizontal: Spacing.xl,
-    backgroundColor: Colors.accent + '10',
+    backgroundColor: Colors.accentSoft,
     borderRadius: BorderRadius.lg,
     padding: Spacing.lg,
     marginBottom: Spacing.xl,
     borderWidth: 1,
-    borderColor: Colors.accent + '30',
+    borderColor: Colors.accent + '25',
+    gap: Spacing.md,
+  },
+  referralIcon: {
+    width: 44,
+    height: 44,
+    borderRadius: 14,
+    backgroundColor: Colors.surface,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   referralLeft: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.md,
+    flex: 1,
   },
   referralTitle: {
     fontSize: FontSize.md,
@@ -279,7 +305,7 @@ const styles = StyleSheet.create({
     fontSize: FontSize.xs,
     fontWeight: FontWeight.semibold,
     color: Colors.textTertiary,
-    letterSpacing: 1.5,
+    letterSpacing: 1.2,
     textTransform: 'uppercase',
     marginBottom: Spacing.md,
   },
@@ -293,12 +319,21 @@ const styles = StyleSheet.create({
   menuItem: {
     flexDirection: 'row',
     alignItems: 'center',
-    padding: Spacing.lg,
+    padding: Spacing.md,
+    paddingHorizontal: Spacing.lg,
     gap: Spacing.md,
   },
   menuItemBorder: {
     borderBottomWidth: 1,
-    borderBottomColor: Colors.border,
+    borderBottomColor: Colors.borderLight,
+  },
+  menuItemIcon: {
+    width: 36,
+    height: 36,
+    borderRadius: 11,
+    backgroundColor: Colors.background,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   menuItemContent: {
     flex: 1,
@@ -316,7 +351,7 @@ const styles = StyleSheet.create({
   footer: {
     alignItems: 'center',
     padding: Spacing.xxl,
-    paddingBottom: 120,
+    paddingBottom: 130,
     gap: Spacing.xs,
   },
   footerText: {
@@ -330,9 +365,9 @@ const styles = StyleSheet.create({
     marginHorizontal: Spacing.xl,
     paddingVertical: Spacing.lg,
     borderRadius: BorderRadius.lg,
-    backgroundColor: Colors.error + '10',
+    backgroundColor: Colors.errorSoft,
     borderWidth: 1,
-    borderColor: Colors.error + '30',
+    borderColor: Colors.error + '25',
     gap: Spacing.sm,
     marginBottom: Spacing.xl,
   },

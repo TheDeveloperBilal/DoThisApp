@@ -8,7 +8,7 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Colors, Spacing, BorderRadius, FontSize, FontWeight } from '../constants/theme';
+import { Colors, Shadows, Spacing, BorderRadius, FontSize, FontWeight } from '../constants/theme';
 import { useApp } from '../context/AppContext';
 
 export function CollectionsScreen() {
@@ -43,12 +43,12 @@ export function CollectionsScreen() {
             <View
               style={[
                 styles.iconContainer,
-                { backgroundColor: collection.color + '20' },
+                { backgroundColor: collection.color + '14' },
               ]}
             >
               <Ionicons
                 name={collection.icon as any}
-                size={28}
+                size={26}
                 color={collection.color}
               />
             </View>
@@ -60,8 +60,8 @@ export function CollectionsScreen() {
         ))}
 
         <TouchableOpacity style={[styles.card, styles.addCard]} activeOpacity={0.7}>
-          <View style={[styles.iconContainer, { backgroundColor: Colors.surfaceLight }]}>
-            <Ionicons name="add" size={28} color={Colors.textTertiary} />
+          <View style={[styles.iconContainer, styles.addIconContainer]}>
+            <Ionicons name="add" size={26} color={Colors.textTertiary} />
           </View>
           <Text style={[styles.cardTitle, { color: Colors.textTertiary }]}>
             New Collection
@@ -80,12 +80,13 @@ const styles = StyleSheet.create({
   },
   header: {
     paddingHorizontal: Spacing.xl,
-    paddingTop: Spacing.lg,
+    paddingTop: Spacing.md,
     paddingBottom: Spacing.xl,
   },
   title: {
-    fontSize: FontSize.xxxl,
-    fontWeight: FontWeight.heavy,
+    fontSize: 28,
+    fontWeight: FontWeight.bold,
+    letterSpacing: -0.5,
     color: Colors.text,
   },
   subtitle: {
@@ -107,22 +108,28 @@ const styles = StyleSheet.create({
     padding: Spacing.xl,
     borderWidth: 1,
     borderColor: Colors.border,
+    ...Shadows.card,
   },
   addCard: {
     borderStyle: 'dashed',
-    borderColor: Colors.borderLight,
+    borderColor: Colors.border,
+    backgroundColor: 'transparent',
   },
   iconContainer: {
-    width: 52,
-    height: 52,
-    borderRadius: BorderRadius.md,
+    width: 54,
+    height: 54,
+    borderRadius: 17,
     justifyContent: 'center',
     alignItems: 'center',
     marginBottom: Spacing.md,
   },
+  addIconContainer: {
+    backgroundColor: Colors.surfaceLight,
+  },
   cardTitle: {
     fontSize: FontSize.lg,
     fontWeight: FontWeight.semibold,
+    letterSpacing: -0.2,
     color: Colors.text,
     marginBottom: 4,
   },

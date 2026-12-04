@@ -1,33 +1,69 @@
 export const Colors = {
-  primary: '#6C5CE7',
-  primaryLight: '#A29BFE',
-  primaryDark: '#5A4BD1',
-  secondary: '#00CEC9',
-  secondaryLight: '#81ECEC',
-  accent: '#FD79A8',
-  accentLight: '#FDCFE8',
+  // Brand — refined indigo, confident on light surfaces
+  primary: '#4F46E5',
+  primaryLight: '#818CF8',
+  primaryDark: '#4338CA',
+  primarySoft: '#EEF0FF',
+  secondary: '#0D9488',
+  secondaryLight: '#5EEAD4',
+  secondarySoft: '#E6F7F4',
+  accent: '#DB2777',
+  accentLight: '#F9A8D4',
+  accentSoft: '#FDF0F6',
 
-  success: '#00B894',
-  warning: '#FDCB6E',
-  error: '#E17055',
-  info: '#74B9FF',
+  // Semantic — deepened for contrast on white
+  success: '#16A34A',
+  successSoft: '#E9F7EF',
+  warning: '#D97706',
+  warningSoft: '#FDF3E3',
+  error: '#DC2626',
+  errorSoft: '#FDECEC',
+  info: '#0284C7',
+  infoSoft: '#E7F4FB',
 
-  background: '#0F0F1A',
-  surface: '#1A1A2E',
-  surfaceLight: '#252540',
-  surfaceElevated: '#2D2D4A',
-  card: '#1E1E35',
+  // Light surfaces
+  background: '#F5F6F8',
+  surface: '#FFFFFF',
+  surfaceLight: '#EDF0F4',
+  surfaceElevated: '#FFFFFF',
+  card: '#FFFFFF',
 
-  text: '#FFFFFF',
-  textSecondary: '#A0A0C0',
-  textTertiary: '#6B6B8D',
-  textInverse: '#0F0F1A',
+  // Ink — slate scale, softer than pure black
+  text: '#101828',
+  textSecondary: '#475467',
+  textTertiary: '#98A2B3',
+  textInverse: '#FFFFFF',
 
-  border: '#2A2A45',
-  borderLight: '#3A3A55',
+  // Hairlines
+  border: '#E5E9F0',
+  borderLight: '#EFF2F6',
 
-  overlay: 'rgba(0, 0, 0, 0.6)',
-  shimmer: 'rgba(255, 255, 255, 0.05)',
+  overlay: 'rgba(16, 24, 40, 0.45)',
+  shimmer: 'rgba(16, 24, 40, 0.04)',
+};
+
+export const Shadows = {
+  card: {
+    shadowColor: '#101828',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.05,
+    shadowRadius: 10,
+    elevation: 2,
+  },
+  raised: {
+    shadowColor: '#101828',
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.08,
+    shadowRadius: 24,
+    elevation: 6,
+  },
+  button: {
+    shadowColor: '#4F46E5',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.25,
+    shadowRadius: 12,
+    elevation: 4,
+  },
 };
 
 export const Spacing = {

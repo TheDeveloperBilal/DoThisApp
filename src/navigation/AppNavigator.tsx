@@ -2,7 +2,7 @@ import React from 'react';
 import { View, StyleSheet, Platform } from 'react-native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { Ionicons } from '@expo/vector-icons';
-import { Colors, FontSize, BorderRadius } from '../constants/theme';
+import { Colors, Shadows, BorderRadius } from '../constants/theme';
 import { HomeScreen } from '../screens/HomeScreen';
 import { CollectionsScreen } from '../screens/CollectionsScreen';
 import { AddScreen } from '../screens/AddScreen';
@@ -10,10 +10,6 @@ import { AskScreen } from '../screens/AskScreen';
 import { ProfileScreen } from '../screens/ProfileScreen';
 
 const Tab = createBottomTabNavigator();
-
-function AddTabButton() {
-  return null;
-}
 
 export function AppNavigator() {
   return (
@@ -23,20 +19,25 @@ export function AppNavigator() {
         tabBarActiveTintColor: Colors.primary,
         tabBarInactiveTintColor: Colors.textTertiary,
         tabBarStyle: {
-          backgroundColor: Colors.surface,
-          borderTopColor: Colors.border,
-          borderTopWidth: 1,
-          height: Platform.OS === 'ios' ? 88 : 65,
-          paddingBottom: Platform.OS === 'ios' ? 28 : 10,
-          paddingTop: 8,
           position: 'absolute',
-          elevation: 0,
+          left: 16,
+          right: 16,
+          bottom: Platform.OS === 'ios' ? 26 : 16,
+          height: 74,
+          backgroundColor: Colors.surface,
+          borderRadius: BorderRadius.xxl,
+          borderWidth: 1,
+          borderColor: Colors.border,
+          paddingTop: 10,
+          paddingBottom: 10,
+          ...Shadows.raised,
         },
         tabBarLabelStyle: {
-          fontSize: FontSize.xs,
+          fontSize: 11,
           fontWeight: '600',
+          marginTop: 2,
         },
-        tabBarIcon: ({ focused, color, size }) => {
+        tabBarIcon: ({ focused, color }) => {
           let iconName: string;
           switch (route.name) {
             case 'Home':
@@ -61,12 +62,12 @@ export function AppNavigator() {
           if (route.name === 'Add') {
             return (
               <View style={styles.addButton}>
-                <Ionicons name="add" size={28} color="#FFF" />
+                <Ionicons name="add" size={26} color="#FFF" />
               </View>
             );
           }
 
-          return <Ionicons name={iconName as any} size={22} color={color} />;
+          return <Ionicons name={iconName as any} size={23} color={color} />;
         },
       })}
     >
@@ -87,17 +88,13 @@ export function AppNavigator() {
 
 const styles = StyleSheet.create({
   addButton: {
-    width: 52,
-    height: 52,
-    borderRadius: 16,
+    width: 54,
+    height: 54,
+    borderRadius: 27,
     backgroundColor: Colors.primary,
     justifyContent: 'center',
     alignItems: 'center',
-    marginBottom: Platform.OS === 'ios' ? 20 : 15,
-    shadowColor: Colors.primary,
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.4,
-    shadowRadius: 8,
-    elevation: 8,
+    marginBottom: Platform.OS === 'ios' ? 22 : 14,
+    ...Shadows.button,
   },
 });
